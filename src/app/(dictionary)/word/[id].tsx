@@ -3,20 +3,22 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { EmptyState, HeaderButton, Row, Section } from '@/components/ui';
 import { confirmDestructive } from '@/lib/platform';
 import { type, useColors } from '@/lib/theme';
+import { useI18n } from '@/lib/i18n';
 import { sameLanguage, useWords } from '@/lib/words';
 
 export default function WordDetailScreen() {
   const c = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { words, deleteWord } = useWords();
+  const { t, dateLocale } = useI18n();
   const word = words.find((w) => w.id === id);
 
   if (!word) {
-    return <EmptyState icon="alert-circle-outline" title="Word Not Found" message="It may have been deleted." />;
+    return <EmptyState icon="alert-circle-outline" title={t('word.notFoundTitle')} message={t('word.notFoundMessage')} />;
   }
 
   const sameLang = words.filter((w) => w.id !== word.id && sameLanguage(w.language, word.language)).length;
-  const added = new Date(word.createdAt).toLocaleDateString(undefined, {
+  const added = new Date(word.createdAt).toLocaleDateString(dateLocale, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -24,14 +26,20 @@ export default function WordDetailScreen() {
 
   const edit = () => router.push({ pathname: '/edit', params: { id: word.id } });
   const remove = () =>
-    confirmDestructive('Delete Word', `“${word.word}” will be removed from your dictionary.`, 'Delete', () => {
-      router.back();
-      deleteWord(word.id);
-    });
+    confirmDestructive(
+      t('word.deleteTitle'),
+      t('word.deleteMessage', { word: word.word }),
+      t('common.delete'),
+      t('common.cancel'),
+      () => {
+        router.back();
+        deleteWord(word.id);
+      },
+    );
 
   return (
     <>
-      <Stack.Screen options={{ headerRight: () => <HeaderButton title="Edit" onPress={edit} /> }} />
+      <Stack.Screen options={{ headerRight: () => <HeaderButton title={t('word.edit')} onPress={edit} /> }} />
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         style={{ backgroundColor: c.background }}
@@ -46,20 +54,20 @@ export default function WordDetailScreen() {
           </Text>
         </View>
 
-        <Section header="Meaning">
+        <Section header={t('word.meaning')}>
           <Text style={[type.body, styles.meaning, { color: c.label }]} selectable>
             {word.meaning}
           </Text>
         </Section>
 
         <Section>
-          <Row title="Language" value={word.language} />
-          <Row title="Other words in this language" value={String(sameLang)} />
-          <Row title="Added" value={added} />
+          <Row title={t('word.language')} value={word.language} />
+          <Row title={t('word.otherWords')} value={String(sameLang)} />
+          <Row title={t('word.added')} value={added} />
         </Section>
 
         <Section>
-          <Row title="Delete Word" destructive onPress={remove} />
+          <Row title={t('word.deleteTitle')} destructive onPress={remove} />
         </Section>
       </ScrollView>
     </>

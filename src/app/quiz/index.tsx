@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { EmptyState, PrimaryButton, Row, Section, SegmentedControl } from '@/components/ui';
 import { haptic } from '@/lib/platform';
 import { type, useColors } from '@/lib/theme';
+import { useT } from '@/lib/i18n';
 import { Direction, sameLanguage, useWords } from '@/lib/words';
 
 
@@ -14,6 +15,7 @@ const LANGUAGE_COLORS = ['#FF9500', '#34C759', '#5856D6', '#FF2D55', '#00C7BE', 
 export default function QuizSetupScreen() {
   const c = useColors();
   const { words, languages } = useWords();
+  const t = useT();
   const [language, setLanguage] = useState<string | null>(null);
   const [direction, setDirection] = useState<Direction>('word');
   const [count, setCount] = useState<number>(10);
@@ -36,13 +38,13 @@ export default function QuizSetupScreen() {
       <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ backgroundColor: c.background }}>
         <EmptyState
           icon="school-outline"
-          title="Not Enough Words"
+          title={t('quiz.notEnoughTitle')}
           message={
             words.length === 0
-              ? 'Quizzes use the words you add. Add at least two words to your dictionary to start.'
-              : 'You have one word. Add at least one more to start a quiz.'
+              ? t('quiz.notEnoughNone')
+              : t('quiz.notEnoughOne')
           }
-          action={<PrimaryButton title="Add a Word" icon="add" onPress={() => router.push('/edit')} />}
+          action={<PrimaryButton title={t('quiz.addWord')} icon="add" onPress={() => router.push('/edit')} />}
         />
       </ScrollView>
     );
@@ -55,14 +57,14 @@ export default function QuizSetupScreen() {
       contentContainerStyle={{ paddingTop: 8, paddingBottom: 48 }}
     >
       <View style={styles.stats}>
-        <Stat value={words.length} label="Words" />
-        <Stat value={languages.length} label={languages.length === 1 ? 'Language' : 'Languages'} />
-        <Stat value={questions} label="Questions" accent />
+        <Stat value={words.length} label={t('quiz.statWords')} />
+        <Stat value={languages.length} label={t('quiz.statLanguages')} />
+        <Stat value={questions} label={t('quiz.statQuestions')} accent />
       </View>
 
-      <Section header="Words from">
+      <Section header={t('quiz.wordsFrom')}>
         <Row
-          title="All Languages"
+          title={t('quiz.allLanguages')}
           icon="globe-outline"
           iconColor={c.tint}
           value={String(words.length)}
@@ -83,11 +85,11 @@ export default function QuizSetupScreen() {
       </Section>
 
       <Section
-        header="Ask me"
+        header={t('quiz.askMe')}
         footer={
           direction === 'word'
-            ? 'You see a word and pick its meaning.'
-            : 'You see a meaning and pick the word.'
+            ? t('quiz.dirWordHint')
+            : t('quiz.dirMeaningHint')
         }
       >
         <View style={styles.control}>
@@ -95,28 +97,28 @@ export default function QuizSetupScreen() {
             value={direction}
             onChange={setDirection}
             options={[
-              { label: 'Word → Meaning', value: 'word' },
-              { label: 'Meaning → Word', value: 'meaning' },
+              { label: t('quiz.dirWord'), value: 'word' },
+              { label: t('quiz.dirMeaning'), value: 'meaning' },
             ]}
           />
         </View>
       </Section>
 
-      <Section header="Questions">
+      <Section header={t('quiz.questions')}>
         <View style={styles.control}>
           <SegmentedControl
             value={count}
             onChange={setCount}
-            options={COUNTS.map((n) => ({ label: n === 0 ? 'All' : String(n), value: n }))}
+            options={COUNTS.map((n) => ({ label: n === 0 ? t('quiz.all') : String(n), value: n }))}
           />
         </View>
       </Section>
 
       <View style={{ marginHorizontal: 16 }}>
-        <PrimaryButton title="Start Quiz" icon="play" onPress={start} disabled={!canStart} />
+        <PrimaryButton title={t('quiz.start')} icon="play" onPress={start} disabled={!canStart} />
         {!canStart ? (
           <Text style={[type.footnote, { color: c.secondaryLabel, textAlign: 'center', marginTop: 10 }]}>
-            {activeLanguage} needs at least two words for a quiz.
+            {t('quiz.needsTwo', { language: activeLanguage ?? '' })}
           </Text>
         ) : null}
       </View>

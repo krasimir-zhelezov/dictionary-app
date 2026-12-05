@@ -4,11 +4,13 @@ import { Platform, Pressable, ScrollView, SectionList, StyleSheet, Text, View } 
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { EmptyState, HeaderButton, Pill, PrimaryButton, SearchField, Separator } from '@/components/ui';
 import { type, useColors } from '@/lib/theme';
+import { useT } from '@/lib/i18n';
 import { sameLanguage, useWords, Word } from '@/lib/words';
 
 export default function DictionaryScreen() {
   const c = useColors();
   const { words, languages, loaded } = useWords();
+  const t = useT();
   const [query, setQuery] = useState('');
   const [language, setLanguage] = useState<string | null>(null);
 
@@ -40,14 +42,14 @@ export default function DictionaryScreen() {
 
   const header = (
     <View>
-      {Platform.OS === 'web' ? <SearchField value={query} onChangeText={setQuery} /> : null}
+      {Platform.OS === 'web' ? <SearchField value={query} onChangeText={setQuery} placeholder={t('dict.searchPlaceholder')} /> : null}
       {languages.length > 0 ? (
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.chips}
         >
-          <Pill label={`All · ${words.length}`} active={!activeLanguage} onPress={() => setLanguage(null)} />
+          <Pill label={`${t('dict.all')} · ${words.length}`} active={!activeLanguage} onPress={() => setLanguage(null)} />
           {languages.map((l) => (
             <Pill
               key={l.name}
@@ -70,7 +72,7 @@ export default function DictionaryScreen() {
             Platform.OS === 'web'
               ? undefined
               : {
-                  placeholder: 'Search',
+                  placeholder: t('dict.search'),
                   hideWhenScrolling: false,
                   autoCapitalize: 'none',
                   onChangeText: (e) => setQuery(e.nativeEvent.text),
@@ -113,12 +115,16 @@ export default function DictionaryScreen() {
           !loaded ? undefined : words.length === 0 ? (
             <EmptyState
               icon="book-outline"
-              title="No Words Yet"
-              message="Build your own dictionary. Add a word, its meaning and its language."
-              action={<PrimaryButton title="Add Word" icon="add" onPress={openAdd} />}
+              title={t('dict.emptyTitle')}
+              message={t('dict.emptyMessage')}
+              action={<PrimaryButton title={t('dict.addWord')} icon="add" onPress={openAdd} />}
             />
           ) : (
-            <EmptyState icon="search" title="No Results" message={`Nothing matches “${query.trim()}”.`} />
+            <EmptyState
+              icon="search"
+              title={t('dict.noResultsTitle')}
+              message={t('dict.noResultsMessage', { query: query.trim() })}
+            />
           )
         }
       />

@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import Constants from 'expo-constants';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { Row, Section } from '@/components/ui';
+import { LOCALES, useI18n } from '@/lib/i18n';
 import { haptic } from '@/lib/platform';
 import { ColorScheme, type, useColors, useTheme } from '@/lib/theme';
 import { useWords } from '@/lib/words';
@@ -10,6 +11,7 @@ export default function SettingsScreen() {
   const c = useColors();
   const { preference, scheme, setPreference } = useTheme();
   const { words, languages } = useWords();
+  const { t, locale, setLocale } = useI18n();
   const automatic = preference === 'system';
 
   const pick = (s: ColorScheme) => {
@@ -30,16 +32,23 @@ export default function SettingsScreen() {
       style={{ backgroundColor: c.background }}
       contentContainerStyle={{ paddingTop: 8, paddingBottom: 48 }}
     >
-      <Section
-        header="Appearance"
-        footer={automatic ? 'Lexicon matches your device’s light or dark setting.' : undefined}
-      >
+      <Section header={t('settings.appearance')} footer={automatic ? t('settings.automaticHint') : undefined}>
         <View style={styles.previews}>
-          <ThemeOption label="Light" scheme="light" selected={scheme === 'light'} onPress={() => pick('light')} />
-          <ThemeOption label="Dark" scheme="dark" selected={scheme === 'dark'} onPress={() => pick('dark')} />
+          <ThemeOption
+            label={t('settings.light')}
+            scheme="light"
+            selected={scheme === 'light'}
+            onPress={() => pick('light')}
+          />
+          <ThemeOption
+            label={t('settings.dark')}
+            scheme="dark"
+            selected={scheme === 'dark'}
+            onPress={() => pick('dark')}
+          />
         </View>
         <Row
-          title="Automatic"
+          title={t('settings.automatic')}
           accessory={
             <Switch
               value={automatic}
@@ -53,13 +62,29 @@ export default function SettingsScreen() {
         />
       </Section>
 
-      <Section header="Your Dictionary">
-        <Row title="Words" icon="book" iconColor={c.tint} value={String(words.length)} />
-        <Row title="Languages" icon="language" iconColor="#5856D6" value={String(languages.length)} />
+      <Section header={t('settings.language')}>
+        {LOCALES.map((l) => (
+          <Row
+            key={l.code}
+            title={l.name}
+            subtitle={l.name === l.english ? undefined : l.english}
+            checked={locale === l.code}
+            onPress={() => {
+              if (locale === l.code) return;
+              haptic.tap();
+              setLocale(l.code);
+            }}
+          />
+        ))}
       </Section>
 
-      <Section footer="Your words are stored only on this device.">
-        <Row title="Version" value={Constants.expoConfig?.version ?? '1.0.0'} />
+      <Section header={t('settings.yourDictionary')}>
+        <Row title={t('settings.words')} icon="book" iconColor={c.tint} value={String(words.length)} />
+        <Row title={t('settings.languages')} icon="language" iconColor="#5856D6" value={String(languages.length)} />
+      </Section>
+
+      <Section footer={t('settings.storedLocally')}>
+        <Row title={t('settings.version')} value={Constants.expoConfig?.version ?? '1.0.0'} />
       </Section>
     </ScrollView>
   );

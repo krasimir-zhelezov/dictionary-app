@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { EmptyState, HeaderButton, PrimaryButton, Section } from '@/components/ui';
 import { haptic, shuffle } from '@/lib/platform';
 import { Colors, type, useColors } from '@/lib/theme';
+import { useT } from '@/lib/i18n';
 import { Direction, sameLanguage, useWords, Word } from '@/lib/words';
 
 type Question = { word: Word; prompt: string; options: string[]; answer: number };
@@ -50,6 +51,7 @@ export default function QuizPlayScreen() {
   const direction: Direction = params.dir === 'meaning' ? 'meaning' : 'word';
   const count = Number(params.count ?? 10) || 0;
   const { words } = useWords();
+  const t = useT();
   const pool = params.lang ? words.filter((w) => sameLanguage(w.language, params.lang!)) : words;
 
   const [questions, setQuestions] = useState(() => buildQuiz(pool, direction, count));
@@ -84,8 +86,12 @@ export default function QuizPlayScreen() {
   if (questions.length < 1 || pool.length < 2) {
     return (
       <>
-        <Stack.Screen options={{ headerLeft: () => <HeaderButton title="Close" onPress={close} /> }} />
-        <EmptyState icon="alert-circle-outline" title="Can’t Start Quiz" message="This quiz needs at least two words." />
+        <Stack.Screen options={{ headerLeft: () => <HeaderButton title={t('common.close')} onPress={close} /> }} />
+        <EmptyState
+          icon="alert-circle-outline"
+          title={t('play.cantStartTitle')}
+          message={t('play.cantStartMessage')}
+        />
       </>
     );
   }
@@ -101,8 +107,8 @@ export default function QuizPlayScreen() {
     <>
       <Stack.Screen
         options={{
-          title: `${index + 1} of ${questions.length}`,
-          headerLeft: () => <HeaderButton title="End" onPress={close} />,
+          title: t('play.progress', { current: index + 1, total: questions.length }),
+          headerLeft: () => <HeaderButton title={t('play.end')} onPress={close} />,
         }}
       />
       <ScrollView
@@ -120,7 +126,7 @@ export default function QuizPlayScreen() {
 
         <View style={[styles.promptCard, { backgroundColor: c.card }]}>
           <Text style={[type.footnote, { color: c.secondaryLabel, fontWeight: '600' }]}>
-            {q.word.language.toUpperCase()} · {direction === 'word' ? 'WHAT DOES IT MEAN?' : 'WHICH WORD IS IT?'}
+            {q.word.language.toUpperCase()} · {(direction === 'word' ? t('play.whatMeans') : t('play.whichWord')).toUpperCase()}
           </Text>
           <Text
             style={[
@@ -147,9 +153,9 @@ export default function QuizPlayScreen() {
         {answered ? (
           <View style={{ marginTop: 24 }}>
             <Text style={[type.headline, { textAlign: 'center', marginBottom: 14, color: chosen === q.answer ? c.green : c.red }]}>
-              {chosen === q.answer ? 'Correct!' : 'Not quite'}
+              {chosen === q.answer ? t('play.correct') : t('play.wrong')}
             </Text>
-            <PrimaryButton title={isLast ? 'See Results' : 'Next'} onPress={next} />
+            <PrimaryButton title={isLast ? t('play.seeResults') : t('play.next')} onPress={next} />
           </View>
         ) : null}
       </ScrollView>
@@ -200,16 +206,21 @@ function Results({
   onDone: () => void;
 }) {
   const c = useColors();
+  const t = useT();
   const correct = answers.filter((a) => a.chosen === a.question.answer).length;
   const pct = Math.round((correct / answers.length) * 100);
   const mistakes = answers.filter((a) => a.chosen !== a.question.answer);
   const color = pct >= 80 ? c.green : pct >= 50 ? c.orange : c.red;
-  const headline = pct === 100 ? 'Perfect!' : pct >= 80 ? 'Great Job' : pct >= 50 ? 'Good Effort' : 'Keep Practicing';
+  const headline =
+    pct === 100 ? t('play.perfect') : pct >= 80 ? t('play.great') : pct >= 50 ? t('play.good') : t('play.keep');
 
   return (
     <>
       <Stack.Screen
-        options={{ title: 'Results', headerLeft: () => <HeaderButton title="Done" bold onPress={onDone} /> }}
+        options={{
+          title: t('play.results'),
+          headerLeft: () => <HeaderButton title={t('common.done')} bold onPress={onDone} />,
+        }}
       />
       <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={{ paddingBottom: 48 }}>
         <View style={styles.resultHero}>
@@ -218,12 +229,12 @@ function Results({
           </View>
           <Text style={[type.title2, { color: c.label, marginTop: 18 }]}>{headline}</Text>
           <Text style={[type.body, { color: c.secondaryLabel, marginTop: 4 }]}>
-            {correct} of {answers.length} correct
+            {t('play.score', { correct, total: answers.length })}
           </Text>
         </View>
 
         {mistakes.length > 0 ? (
-          <Section header="Review">
+          <Section header={t('play.review')}>
             {mistakes.map(({ question }) => (
               <View key={question.word.id} style={styles.review}>
                 <Text style={[type.headline, { color: c.label }]}>{question.word.word}</Text>
@@ -235,11 +246,11 @@ function Results({
         ) : null}
 
         <View style={{ marginHorizontal: 16, gap: 10 }}>
-          <PrimaryButton title="Try Again" icon="refresh" onPress={onRestart} />
-          <PrimaryButton title="Done" variant="tinted" onPress={onDone} />
+          <PrimaryButton title={t('play.tryAgain')} icon="refresh" onPress={onRestart} />
+          <PrimaryButton title={t('common.done')} variant="tinted" onPress={onDone} />
         </View>
         <Text style={[type.footnote, { color: c.tertiaryLabel, textAlign: 'center', marginTop: 16 }]}>
-          {direction === 'word' ? 'Word → Meaning' : 'Meaning → Word'}
+          {direction === 'word' ? t('quiz.dirWord') : t('quiz.dirMeaning')}
         </Text>
       </ScrollView>
     </>

@@ -1,8 +1,10 @@
 import { Stack } from 'expo-router';
 import { useColors } from '@/lib/theme';
+import { useT } from '@/lib/i18n';
 
 export default function DictionaryLayout() {
   const c = useColors();
+  const t = useT();
   return (
     <Stack
       screenOptions={{
@@ -16,9 +18,9 @@ export default function DictionaryLayout() {
     >
       <Stack.Screen
         name="index"
-        options={{ title: 'Dictionary', headerLargeTitleEnabled: true, headerTransparent: false }}
+        options={{ title: t('tab.dictionary'), headerLargeTitleEnabled: true, headerTransparent: false }}
       />
-      <Stack.Screen name="word/[id]" options={{ title: '', headerBackTitle: 'Dictionary' }} />
+      <Stack.Screen name="word/[id]" options={{ title: '', headerBackTitle: t('tab.dictionary') }} />
       <Stack.Screen
         name="edit"
         options={{ presentation: 'modal', headerStyle: { backgroundColor: c.background } }}

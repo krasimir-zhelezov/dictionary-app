@@ -1,8 +1,10 @@
 import { Stack } from 'expo-router';
 import { useColors } from '@/lib/theme';
+import { useT } from '@/lib/i18n';
 
 export default function SettingsLayout() {
   const c = useColors();
+  const t = useT();
   return (
     <Stack
       screenOptions={{
@@ -14,7 +16,7 @@ export default function SettingsLayout() {
         contentStyle: { backgroundColor: c.background },
       }}
     >
-      <Stack.Screen name="index" options={{ title: 'Settings', headerLargeTitleEnabled: true }} />
+      <Stack.Screen name="index" options={{ title: t('tab.settings'), headerLargeTitleEnabled: true }} />
     </Stack>
   );
 }

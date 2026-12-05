@@ -4,12 +4,14 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput
 import { HeaderButton, Pill, Separator } from '@/components/ui';
 import { haptic } from '@/lib/platform';
 import { type, useColors } from '@/lib/theme';
+import { useT } from '@/lib/i18n';
 import { sameLanguage, useWords } from '@/lib/words';
 
 export default function EditWordScreen() {
   const c = useColors();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { words, languages, addWord, updateWord } = useWords();
+  const t = useT();
   const existing = id ? words.find((w) => w.id === id) : undefined;
 
   const [word, setWord] = useState(existing?.word ?? '');
@@ -45,9 +47,9 @@ export default function EditWordScreen() {
     <>
       <Stack.Screen
         options={{
-          title: existing ? 'Edit Word' : 'New Word',
-          headerLeft: () => <HeaderButton title="Cancel" onPress={close} />,
-          headerRight: () => <HeaderButton title={existing ? 'Done' : 'Add'} bold disabled={!valid} onPress={save} />,
+          title: existing ? t('edit.editTitle') : t('edit.newTitle'),
+          headerLeft: () => <HeaderButton title={t('common.cancel')} onPress={close} />,
+          headerRight: () => <HeaderButton title={existing ? t('common.done') : t('edit.add')} bold disabled={!valid} onPress={save} />,
         }}
       />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -56,12 +58,12 @@ export default function EditWordScreen() {
           contentContainerStyle={{ paddingTop: 20, paddingBottom: 40 }}
           keyboardShouldPersistTaps="handled"
         >
-          <Text style={[styles.label, { color: c.secondaryLabel }]}>WORD</Text>
+          <Text style={[styles.label, { color: c.secondaryLabel }]}>{t('edit.word').toUpperCase()}</Text>
           <View style={[styles.card, { backgroundColor: c.card }]}>
             <TextInput
               value={word}
               onChangeText={setWord}
-              placeholder="e.g. serendipity"
+              placeholder={t('edit.wordPlaceholder')}
               placeholderTextColor={c.tertiaryLabel}
               style={[field, { fontWeight: '600' }]}
               autoFocus={!existing}
@@ -72,29 +74,29 @@ export default function EditWordScreen() {
             />
           </View>
           {duplicate ? (
-            <Text style={[styles.footer, { color: c.orange }]}>This word is already in your {language.trim()} list.</Text>
+            <Text style={[styles.footer, { color: c.orange }]}>{t('edit.duplicate', { language: language.trim() })}</Text>
           ) : null}
 
-          <Text style={[styles.label, { color: c.secondaryLabel }]}>MEANING</Text>
+          <Text style={[styles.label, { color: c.secondaryLabel }]}>{t('edit.meaning').toUpperCase()}</Text>
           <View style={[styles.card, { backgroundColor: c.card }]}>
             <TextInput
               ref={meaningRef}
               value={meaning}
               onChangeText={setMeaning}
-              placeholder="What does it mean?"
+              placeholder={t('edit.meaningPlaceholder')}
               placeholderTextColor={c.tertiaryLabel}
               style={[field, { minHeight: 88, textAlignVertical: 'top' }]}
               multiline
             />
           </View>
 
-          <Text style={[styles.label, { color: c.secondaryLabel }]}>LANGUAGE</Text>
+          <Text style={[styles.label, { color: c.secondaryLabel }]}>{t('edit.language').toUpperCase()}</Text>
           <View style={[styles.card, { backgroundColor: c.card }]}>
             <TextInput
               ref={languageRef}
               value={language}
               onChangeText={setLanguage}
-              placeholder="e.g. English, Spanish"
+              placeholder={t('edit.languagePlaceholder')}
               placeholderTextColor={c.tertiaryLabel}
               style={field}
               autoCapitalize="words"
@@ -122,8 +124,8 @@ export default function EditWordScreen() {
           </View>
           <Text style={[styles.footer, { color: c.secondaryLabel }]}>
             {languages.length > 0
-              ? 'Pick a language you have used before, or type a new one.'
-              : 'Quizzes can be limited to a single language.'}
+              ? t('edit.languageHintExisting')
+              : t('edit.languageHintNew')}
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>

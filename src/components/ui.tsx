@@ -229,7 +229,15 @@ export function EmptyState({
 }
 
 /** In-content search field (used on web, where the native header search bar is unavailable). */
-export function SearchField({ value, onChangeText }: { value: string; onChangeText: (t: string) => void }) {
+export function SearchField({
+  value,
+  onChangeText,
+  placeholder,
+}: {
+  value: string;
+  onChangeText: (t: string) => void;
+  placeholder: string;
+}) {
   const c = useColors();
   return (
     <View style={[styles.search, { backgroundColor: c.fill }]}>
@@ -237,7 +245,7 @@ export function SearchField({ value, onChangeText }: { value: string; onChangeTe
       <TextInput
         value={value}
         onChangeText={onChangeText}
-        placeholder="Search words, meanings, languages"
+        placeholder={placeholder}
         placeholderTextColor={c.secondaryLabel}
         style={[type.body, styles.searchInput, { color: c.label }]}
         autoCorrect={false}

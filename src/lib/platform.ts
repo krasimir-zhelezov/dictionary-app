@@ -14,13 +14,19 @@ export const haptic = {
 };
 
 /** Destructive confirmation that also works on web (Alert buttons do not). */
-export function confirmDestructive(title: string, message: string, actionLabel: string, onConfirm: () => void) {
+export function confirmDestructive(
+  title: string,
+  message: string,
+  actionLabel: string,
+  cancelLabel: string,
+  onConfirm: () => void,
+) {
   if (Platform.OS === 'web') {
     if (window.confirm(`${title}\n\n${message}`)) onConfirm();
     return;
   }
   Alert.alert(title, message, [
-    { text: 'Cancel', style: 'cancel' },
+    { text: cancelLabel, style: 'cancel' },
     { text: actionLabel, style: 'destructive', onPress: onConfirm },
   ]);
 }

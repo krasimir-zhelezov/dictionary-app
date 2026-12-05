@@ -1,8 +1,10 @@
 import { Stack } from 'expo-router';
 import { useColors } from '@/lib/theme';
+import { useT } from '@/lib/i18n';
 
 export default function QuizLayout() {
   const c = useColors();
+  const t = useT();
   return (
     <Stack
       screenOptions={{
@@ -14,7 +16,7 @@ export default function QuizLayout() {
         contentStyle: { backgroundColor: c.background },
       }}
     >
-      <Stack.Screen name="index" options={{ title: 'Quiz', headerLargeTitleEnabled: true }} />
+      <Stack.Screen name="index" options={{ title: t('tab.quiz'), headerLargeTitleEnabled: true }} />
       <Stack.Screen name="play" options={{ presentation: 'fullScreenModal', title: '' }} />
     </Stack>
   );
