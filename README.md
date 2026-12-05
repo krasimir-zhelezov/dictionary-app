@@ -4,6 +4,13 @@ Have you ever searched for a dictionary app and found nothing that fits how *you
 
 Version 1.0 is a full rewrite of the [0.1.0 beta](https://github.com/krasimir-zhelezov/dictionary-app/releases/tag/v0.1.0) in React Native (Expo). It runs on Android, iOS and the web, and has an iOS-inspired look.
 
+<p align="center">
+  <img src="docs/screenshots/dictionary.png" width="200" alt="Dictionary list">
+  <img src="docs/screenshots/quiz-setup.png" width="200" alt="Quiz setup">
+  <img src="docs/screenshots/quiz.png" width="200" alt="Quiz question">
+  <img src="docs/screenshots/settings.png" width="200" alt="Settings">
+</p>
+
 ## Download
 
 Get the APK from the [latest release](https://github.com/krasimir-zhelezov/dictionary-app/releases/latest) and open it on your phone. Android will ask you to allow installing apps from your browser or file manager the first time.
