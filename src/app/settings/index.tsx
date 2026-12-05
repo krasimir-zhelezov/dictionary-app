@@ -66,7 +66,7 @@ export default function SettingsScreen() {
       style={{ backgroundColor: c.background }}
       contentContainerStyle={{ paddingTop: 8, paddingBottom: 48 }}
     >
-      <Section header={t('settings.appearance')} footer={automatic ? t('settings.automaticHint') : undefined}>
+      <Section header={t('settings.appearance')}>
         <View style={styles.previews}>
           <ThemeOption
             label={t('settings.light')}
@@ -96,7 +96,7 @@ export default function SettingsScreen() {
         />
       </Section>
 
-      <Section header={t('settings.quiz')} footer={t('settings.soundsHint')}>
+      <Section header={t('settings.quiz')}>
         <Row
           title={t('settings.sounds')}
           icon="volume-high"
@@ -138,7 +138,7 @@ export default function SettingsScreen() {
         <Row title={t('settings.languages')} icon="language" iconColor="#5856D6" value={String(languages.length)} />
       </Section>
 
-      <Section header={t('settings.data')} footer={t('settings.exportHint')}>
+      <Section header={t('settings.data')}>
         <Row
           title={t('settings.exportCsv')}
           icon="grid-outline"
@@ -159,11 +159,11 @@ export default function SettingsScreen() {
         />
       </Section>
 
-      <Section footer={t('settings.eraseHint')}>
+      <Section>
         <Row title={t('settings.erase')} destructive onPress={eraseAll} />
       </Section>
 
-      <Section footer={t('settings.storedLocally')}>
+      <Section>
         <Row title={t('settings.version')} value={Constants.expoConfig?.version ?? '1.0.0'} />
       </Section>
     </ScrollView>
