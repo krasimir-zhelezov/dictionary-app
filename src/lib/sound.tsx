@@ -16,10 +16,14 @@ export type SoundName = keyof typeof SOURCES;
 
 const VOLUME: Partial<Record<SoundName, number>> = { tick: 0.6, tock: 0.8 };
 const SOUND_KEY = 'lexicon.sound.v1';
+const VOLUME_KEY = 'lexicon.volume.v1';
 
 type SoundContextValue = {
   enabled: boolean;
   setEnabled: (on: boolean) => void;
+  /** Master volume for sound effects, 0–1. */
+  volume: number;
+  setVolume: (v: number) => void;
   play: (name: SoundName) => void;
 };
 
@@ -27,12 +31,23 @@ const SoundContext = createContext<SoundContextValue | null>(null);
 
 export function SoundProvider({ children }: { children: ReactNode }) {
   const [enabled, setEnabledState] = useState(true);
+  const [volume, setVolumeState] = useState(1);
+  const volumeRef = useRef(1); // read by play() so a new level applies immediately
   const players = useRef<Partial<Record<SoundName, AudioPlayer>>>({});
 
   useEffect(() => {
     AsyncStorage.getItem(SOUND_KEY)
       .then((v) => {
         if (v === 'off') setEnabledState(false);
+      })
+      .catch(() => {});
+    AsyncStorage.getItem(VOLUME_KEY)
+      .then((v) => {
+        const n = v === null ? NaN : Number(v);
+        if (n >= 0 && n <= 1) {
+          volumeRef.current = n;
+          setVolumeState(n);
+        }
       })
       .catch(() => {});
 
@@ -60,11 +75,20 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     AsyncStorage.setItem(SOUND_KEY, on ? 'on' : 'off').catch(() => {});
   }, []);
 
+  const setVolume = useCallback((v: number) => {
+    const clamped = Math.min(1, Math.max(0, v));
+    volumeRef.current = clamped;
+    setVolumeState(clamped);
+    AsyncStorage.setItem(VOLUME_KEY, String(clamped)).catch(() => {});
+  }, []);
+
   const play = useCallback(
     (name: SoundName) => {
-      if (!enabled) return;
+      const level = volumeRef.current;
+      if (!enabled || level === 0) return;
       try {
         const player = getPlayer(name);
+        player.volume = (VOLUME[name] ?? 1) * level;
         player.seekTo(0).catch(() => {});
         player.play();
       } catch {
@@ -84,7 +108,10 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     }
   }, [enabled, getPlayer]);
 
-  const value = useMemo(() => ({ enabled, setEnabled, play }), [enabled, setEnabled, play]);
+  const value = useMemo(
+    () => ({ enabled, setEnabled, volume, setVolume, play }),
+    [enabled, setEnabled, volume, setVolume, play],
+  );
   return <SoundContext.Provider value={value}>{children}</SoundContext.Provider>;
 }
 

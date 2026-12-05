@@ -117,6 +117,7 @@ const en = {
   'play.timeUp': 'Time’s up!',
   'settings.quiz': 'Quiz',
   'settings.sounds': 'Sound Effects',
+  'settings.volume': 'Volume',
 };
 
 export type TranslationKey = keyof typeof en;
@@ -220,6 +221,7 @@ const es: Dictionary = {
   'play.timeUp': '¡Se acabó el tiempo!',
   'settings.quiz': 'Prueba',
   'settings.sounds': 'Efectos de sonido',
+  'settings.volume': 'Volumen',
 };
 
 const zh: Dictionary = {
@@ -320,6 +322,7 @@ const zh: Dictionary = {
   'play.timeUp': '时间到！',
   'settings.quiz': '测验',
   'settings.sounds': '音效',
+  'settings.volume': '音量',
 };
 
 const fr: Dictionary = {
@@ -420,6 +423,7 @@ const fr: Dictionary = {
   'play.timeUp': 'Temps écoulé !',
   'settings.quiz': 'Quiz',
   'settings.sounds': 'Effets sonores',
+  'settings.volume': 'Volume',
 };
 
 const ru: Dictionary = {
@@ -520,6 +524,7 @@ const ru: Dictionary = {
   'play.timeUp': 'Время вышло!',
   'settings.quiz': 'Тест',
   'settings.sounds': 'Звуковые эффекты',
+  'settings.volume': 'Громкость',
 };
 
 const bg: Dictionary = {
@@ -620,6 +625,7 @@ const bg: Dictionary = {
   'play.timeUp': 'Времето изтече!',
   'settings.quiz': 'Тест',
   'settings.sounds': 'Звукови ефекти',
+  'settings.volume': 'Сила на звука',
 };
 
 const DICTIONARIES: Record<Locale, Dictionary> = { en, es, zh, fr, ru, bg };

@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import Slider from '@react-native-community/slider';
 import Constants from 'expo-constants';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
@@ -115,6 +116,25 @@ export default function SettingsScreen() {
             />
           }
         />
+        <View style={[styles.volume, !sound.enabled && { opacity: 0.4 }]}>
+          <Ionicons name="volume-low" size={20} color={c.secondaryLabel} />
+          <Slider
+            style={{ flex: 1, height: 36 }}
+            minimumValue={0}
+            maximumValue={1}
+            value={sound.volume}
+            disabled={!sound.enabled}
+            minimumTrackTintColor={c.tint}
+            maximumTrackTintColor={c.fill}
+            thumbTintColor="#FFFFFF"
+            onSlidingComplete={(v) => {
+              sound.setVolume(v);
+              sound.play('correct'); // preview the new level
+            }}
+            accessibilityLabel={t('settings.volume')}
+          />
+          <Ionicons name="volume-high" size={20} color={c.secondaryLabel} />
+        </View>
       </Section>
 
       <Section header={t('settings.language')}>
@@ -215,6 +235,7 @@ function ThemeOption({
 }
 
 const styles = StyleSheet.create({
+  volume: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 6 },
   previews: { flexDirection: 'row', justifyContent: 'center', gap: 48, paddingTop: 20, paddingBottom: 14 },
   option: { alignItems: 'center' },
   phone: {
