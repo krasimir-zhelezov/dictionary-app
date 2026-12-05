@@ -49,6 +49,7 @@ export function Row({
   iconColor,
   checked,
   chevron,
+  accessory,
   destructive,
   tinted,
   onPress,
@@ -61,6 +62,7 @@ export function Row({
   iconColor?: string;
   checked?: boolean;
   chevron?: boolean;
+  accessory?: ReactNode;
   destructive?: boolean;
   tinted?: boolean;
   onPress?: () => void;
@@ -91,6 +93,7 @@ export function Row({
       </View>
       {value ? <Text style={[type.body, { color: c.secondaryLabel, marginLeft: 8 }]}>{value}</Text> : null}
       {checked ? <Ionicons name="checkmark" size={22} color={c.tint} style={{ marginLeft: 8 }} /> : null}
+      {accessory ? <View style={{ marginLeft: 8 }}>{accessory}</View> : null}
       {chevron ? <Ionicons name="chevron-forward" size={18} color={c.tertiaryLabel} style={{ marginLeft: 6 }} /> : null}
     </Pressable>
   );
