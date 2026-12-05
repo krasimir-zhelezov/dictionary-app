@@ -51,6 +51,12 @@ function buildQuiz(pool: Word[], direction: Direction, count: number): Question[
 }
 
 export default function QuizPlayScreen() {
+  // Build the quiz only after saved words have loaded (e.g. when this page is opened directly).
+  const { loaded } = useWords();
+  return loaded ? <QuizSession /> : null;
+}
+
+function QuizSession() {
   const c = useColors();
   const params = useLocalSearchParams<{ lang?: string; dir?: string; count?: string; timer?: string }>();
   const direction: Direction = params.dir === 'meaning' ? 'meaning' : 'word';
