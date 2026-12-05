@@ -9,6 +9,7 @@ import { Direction, sameLanguage, useWords } from '@/lib/words';
 
 
 const COUNTS = [5, 10, 20, 0] as const; // 0 = every word
+const TIMERS = [0, 10, 20, 30] as const; // seconds per question, 0 = off
 
 const LANGUAGE_COLORS = ['#FF9500', '#34C759', '#5856D6', '#FF2D55', '#00C7BE', '#AF52DE', '#FF3B30', '#30B0C7'];
 
@@ -19,6 +20,7 @@ export default function QuizSetupScreen() {
   const [language, setLanguage] = useState<string | null>(null);
   const [direction, setDirection] = useState<Direction>('word');
   const [count, setCount] = useState<number>(10);
+  const [timer, setTimer] = useState<number>(0);
 
   const activeLanguage = language && languages.some((l) => sameLanguage(l.name, language)) ? language : null;
   const pool = activeLanguage ? words.filter((w) => sameLanguage(w.language, activeLanguage)) : words;
@@ -29,7 +31,7 @@ export default function QuizSetupScreen() {
     haptic.tap();
     router.push({
       pathname: '/quiz/play',
-      params: { lang: activeLanguage ?? '', dir: direction, count: String(count) },
+      params: { lang: activeLanguage ?? '', dir: direction, count: String(count), timer: String(timer) },
     });
   };
 
@@ -110,6 +112,16 @@ export default function QuizSetupScreen() {
             value={count}
             onChange={setCount}
             options={COUNTS.map((n) => ({ label: n === 0 ? t('quiz.all') : String(n), value: n }))}
+          />
+        </View>
+      </Section>
+
+      <Section header={t('quiz.timer')} footer={timer ? t('quiz.timerHint') : undefined}>
+        <View style={styles.control}>
+          <SegmentedControl
+            value={timer}
+            onChange={setTimer}
+            options={TIMERS.map((s) => ({ label: s === 0 ? t('quiz.timerOff') : `${s}s`, value: s }))}
           />
         </View>
       </Section>

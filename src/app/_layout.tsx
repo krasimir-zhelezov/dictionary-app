@@ -3,14 +3,17 @@ import { StatusBar } from 'expo-status-bar';
 import { WordsProvider } from '@/lib/words';
 import { ThemeProvider, useColors, useTheme } from '@/lib/theme';
 import { I18nProvider, useT } from '@/lib/i18n';
+import { SoundProvider } from '@/lib/sound';
 
 export default function RootLayout() {
   return (
     <ThemeProvider>
       <I18nProvider>
-        <WordsProvider>
-          <Tabs />
-        </WordsProvider>
+        <SoundProvider>
+          <WordsProvider>
+            <Tabs />
+          </WordsProvider>
+        </SoundProvider>
       </I18nProvider>
     </ThemeProvider>
   );

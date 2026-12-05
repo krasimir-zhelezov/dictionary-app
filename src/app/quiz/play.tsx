@@ -1,15 +1,20 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { EmptyState, HeaderButton, PrimaryButton, Section } from '@/components/ui';
 import { haptic, shuffle } from '@/lib/platform';
 import { Colors, type, useColors } from '@/lib/theme';
 import { useT } from '@/lib/i18n';
+import { useSound } from '@/lib/sound';
 import { Direction, sameLanguage, useWords, Word } from '@/lib/words';
 
 type Question = { word: Word; prompt: string; options: string[]; answer: number };
+/** chosen is -1 when the timer ran out. */
 type Answer = { question: Question; chosen: number };
+
+const TIME_UP = -1;
+const TICK_FROM = 5; // start ticking in the last 5 seconds
 
 const MAX_OPTIONS = 4;
 
@@ -47,33 +52,80 @@ function buildQuiz(pool: Word[], direction: Direction, count: number): Question[
 
 export default function QuizPlayScreen() {
   const c = useColors();
-  const params = useLocalSearchParams<{ lang?: string; dir?: string; count?: string }>();
+  const params = useLocalSearchParams<{ lang?: string; dir?: string; count?: string; timer?: string }>();
   const direction: Direction = params.dir === 'meaning' ? 'meaning' : 'word';
   const count = Number(params.count ?? 10) || 0;
+  const timer = Number(params.timer ?? 0) || 0; // seconds per question, 0 = off
   const { words } = useWords();
   const t = useT();
+  const sound = useSound();
   const pool = params.lang ? words.filter((w) => sameLanguage(w.language, params.lang!)) : words;
 
   const [questions, setQuestions] = useState(() => buildQuiz(pool, direction, count));
   const [index, setIndex] = useState(0);
   const [chosen, setChosen] = useState<number | null>(null);
   const [answers, setAnswers] = useState<Answer[]>([]);
+  // Timer: a deadline per question, and "now" refreshed by an interval while it runs.
+  const [deadline, setDeadline] = useState(() => (timer ? Date.now() + timer * 1000 : 0));
+  const [now, setNow] = useState(() => Date.now());
 
   const close = () => (router.canGoBack() ? router.back() : router.replace('/quiz'));
   const finished = questions.length > 0 && answers.length === questions.length && chosen === null;
   const q = questions[index];
 
+  const answered = chosen !== null;
+
+  const startClock = () => {
+    const start = Date.now();
+    setNow(start);
+    setDeadline(timer ? start + timer * 1000 : 0);
+  };
+
   const choose = (i: number) => {
-    if (chosen !== null || !q) return;
+    if (answered || !q) return;
     setChosen(i);
     setAnswers((prev) => [...prev, { question: q, chosen: i }]);
-    if (i === q.answer) haptic.success();
-    else haptic.error();
+    if (i === q.answer) {
+      haptic.success();
+      sound.play('correct');
+    } else {
+      haptic.error();
+      sound.play('wrong');
+    }
   };
+
+  // Count down, tick in the last seconds, and mark the question wrong when time runs out.
+  useEffect(() => {
+    if (!timer || answered || finished || !q) return;
+    let lastSecond = -1;
+    const id = setInterval(() => {
+      const current = Date.now();
+      const remaining = Math.ceil((deadline - current) / 1000);
+      setNow(current);
+      if (remaining <= 0) {
+        clearInterval(id);
+        setChosen(TIME_UP);
+        setAnswers((prev) => [...prev, { question: q, chosen: TIME_UP }]);
+        haptic.error();
+        sound.play('timeup');
+        return;
+      }
+      if (remaining !== lastSecond) {
+        lastSecond = remaining;
+        if (remaining <= TICK_FROM) sound.play(remaining <= 3 ? 'tock' : 'tick');
+      }
+    }, 100);
+    return () => clearInterval(id);
+  }, [timer, answered, finished, deadline, q, sound]);
 
   const next = () => {
     setChosen(null);
-    if (index < questions.length - 1) setIndex(index + 1);
+    if (index < questions.length - 1) {
+      setIndex(index + 1);
+      startClock();
+    } else {
+      sound.play('finish');
+    }
   };
 
   const restart = () => {
@@ -81,6 +133,7 @@ export default function QuizPlayScreen() {
     setIndex(0);
     setChosen(null);
     setAnswers([]);
+    startClock();
   };
 
   if (questions.length < 1 || pool.length < 2) {
@@ -100,8 +153,11 @@ export default function QuizPlayScreen() {
     return <Results answers={answers} direction={direction} onRestart={restart} onDone={close} />;
   }
 
-  const answered = chosen !== null;
   const isLast = index === questions.length - 1;
+  const remainingMs = timer ? Math.max(0, deadline - now) : 0;
+  const secondsLeft = Math.ceil(remainingMs / 1000);
+  const urgent = timer > 0 && secondsLeft <= TICK_FROM;
+  const timedOut = chosen === TIME_UP;
 
   return (
     <>
@@ -125,6 +181,33 @@ export default function QuizPlayScreen() {
         </View>
 
         <View style={[styles.promptCard, { backgroundColor: c.card }]}>
+          {timer ? (
+            <>
+              <View style={[styles.timerPill, { backgroundColor: urgent ? c.red : c.fill }]}>
+                <Ionicons name="timer-outline" size={14} color={urgent ? '#FFFFFF' : c.secondaryLabel} />
+                <Text
+                  style={[
+                    type.footnote,
+                    styles.timerText,
+                    { color: urgent ? '#FFFFFF' : c.secondaryLabel },
+                  ]}
+                >
+                  {answered && !timedOut ? '–' : secondsLeft}
+                </Text>
+              </View>
+              <View style={[styles.timeTrack, { backgroundColor: c.fill }]}>
+                <View
+                  style={[
+                    styles.timeBar,
+                    {
+                      backgroundColor: urgent ? c.red : c.tint,
+                      width: `${(remainingMs / (timer * 1000)) * 100}%`,
+                    },
+                  ]}
+                />
+              </View>
+            </>
+          ) : null}
           <Text style={[type.footnote, { color: c.secondaryLabel, fontWeight: '600' }]}>
             {q.word.language.toUpperCase()} · {(direction === 'word' ? t('play.whatMeans') : t('play.whichWord')).toUpperCase()}
           </Text>
@@ -152,8 +235,13 @@ export default function QuizPlayScreen() {
 
         {answered ? (
           <View style={{ marginTop: 24 }}>
-            <Text style={[type.headline, { textAlign: 'center', marginBottom: 14, color: chosen === q.answer ? c.green : c.red }]}>
-              {chosen === q.answer ? t('play.correct') : t('play.wrong')}
+            <Text
+              style={[
+                type.headline,
+                { textAlign: 'center', marginBottom: 14, color: chosen === q.answer ? c.green : c.red },
+              ]}
+            >
+              {chosen === q.answer ? t('play.correct') : timedOut ? t('play.timeUp') : t('play.wrong')}
             </Text>
             <PrimaryButton title={isLast ? t('play.seeResults') : t('play.next')} onPress={next} />
           </View>
@@ -260,6 +348,20 @@ function Results({
 const styles = StyleSheet.create({
   track: { height: 6, borderRadius: 3, overflow: 'hidden', marginBottom: 20 },
   progress: { height: '100%', borderRadius: 3 },
+  timerPill: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  timerText: { fontWeight: '600', fontVariant: ['tabular-nums'], minWidth: 14, textAlign: 'center' },
+  timeTrack: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 4 },
+  timeBar: { height: '100%' },
   promptCard: {
     borderRadius: 20,
     borderCurve: 'continuous',
@@ -267,6 +369,7 @@ const styles = StyleSheet.create({
     paddingVertical: 36,
     alignItems: 'center',
     marginBottom: 20,
+    overflow: 'hidden',
   },
   option: {
     flexDirection: 'row',

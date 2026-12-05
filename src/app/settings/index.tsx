@@ -6,6 +6,7 @@ import { Row, Section } from '@/components/ui';
 import { ExportFormat, exportWords } from '@/lib/export';
 import { LOCALES, useI18n } from '@/lib/i18n';
 import { confirmDestructive, haptic, notify } from '@/lib/platform';
+import { useSound } from '@/lib/sound';
 import { ColorScheme, type, useColors, useTheme } from '@/lib/theme';
 import { useWords } from '@/lib/words';
 
@@ -14,6 +15,7 @@ export default function SettingsScreen() {
   const { preference, scheme, setPreference } = useTheme();
   const { words, languages, deleteAllWords } = useWords();
   const { t, locale, setLocale, resetLocale } = useI18n();
+  const sound = useSound();
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
   const automatic = preference === 'system';
 
@@ -85,6 +87,27 @@ export default function SettingsScreen() {
             <Switch
               value={automatic}
               onValueChange={toggleAutomatic}
+              trackColor={{ true: c.green, false: c.fill }}
+              thumbColor="#FFFFFF"
+              {...{ activeThumbColor: '#FFFFFF' }}
+              ios_backgroundColor={c.fill}
+            />
+          }
+        />
+      </Section>
+
+      <Section header={t('settings.quiz')} footer={t('settings.soundsHint')}>
+        <Row
+          title={t('settings.sounds')}
+          icon="volume-high"
+          iconColor="#FF2D55"
+          accessory={
+            <Switch
+              value={sound.enabled}
+              onValueChange={(on) => {
+                haptic.tap();
+                sound.setEnabled(on);
+              }}
               trackColor={{ true: c.green, false: c.fill }}
               thumbColor="#FFFFFF"
               {...{ activeThumbColor: '#FFFFFF' }}

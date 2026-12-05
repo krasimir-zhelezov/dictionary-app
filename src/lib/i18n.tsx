@@ -115,6 +115,13 @@ const en = {
   'settings.eraseHint': 'Export first if you want to keep a copy.',
   'settings.version': 'Version',
   'settings.storedLocally': 'Your words are stored only on this device.',
+  'quiz.timer': 'Timer',
+  'quiz.timerOff': 'Off',
+  'quiz.timerHint': 'Seconds per question. If time runs out, the answer counts as wrong.',
+  'play.timeUp': 'Time’s up!',
+  'settings.quiz': 'Quiz',
+  'settings.sounds': 'Sound Effects',
+  'settings.soundsHint': 'Ticking timer and sounds for right and wrong answers. On iPhone, sounds are muted in silent mode.',
 };
 
 export type TranslationKey = keyof typeof en;
@@ -216,6 +223,13 @@ const es: Dictionary = {
   'settings.eraseHint': 'Exporta primero si quieres guardar una copia.',
   'settings.version': 'Versión',
   'settings.storedLocally': 'Tus palabras solo se guardan en este dispositivo.',
+  'quiz.timer': 'Temporizador',
+  'quiz.timerOff': 'No',
+  'quiz.timerHint': 'Segundos por pregunta. Si se acaba el tiempo, la respuesta cuenta como incorrecta.',
+  'play.timeUp': '¡Se acabó el tiempo!',
+  'settings.quiz': 'Prueba',
+  'settings.sounds': 'Efectos de sonido',
+  'settings.soundsHint': 'Tictac del temporizador y sonidos para respuestas correctas e incorrectas. En el iPhone se silencian en modo silencio.',
 };
 
 const zh: Dictionary = {
@@ -314,6 +328,13 @@ const zh: Dictionary = {
   'settings.eraseHint': '如需保留副本，请先导出。',
   'settings.version': '版本',
   'settings.storedLocally': '你的单词仅保存在此设备上。',
+  'quiz.timer': '计时',
+  'quiz.timerOff': '关闭',
+  'quiz.timerHint': '每题的秒数。时间用完时，该题计为答错。',
+  'play.timeUp': '时间到！',
+  'settings.quiz': '测验',
+  'settings.sounds': '音效',
+  'settings.soundsHint': '计时滴答声以及答对、答错的提示音。在 iPhone 上，静音模式下不会播放。',
 };
 
 const fr: Dictionary = {
@@ -412,6 +433,13 @@ const fr: Dictionary = {
   'settings.eraseHint': 'Exportez d’abord si vous voulez garder une copie.',
   'settings.version': 'Version',
   'settings.storedLocally': 'Vos mots sont stockés uniquement sur cet appareil.',
+  'quiz.timer': 'Minuteur',
+  'quiz.timerOff': 'Non',
+  'quiz.timerHint': 'Secondes par question. Si le temps est écoulé, la réponse compte comme fausse.',
+  'play.timeUp': 'Temps écoulé !',
+  'settings.quiz': 'Quiz',
+  'settings.sounds': 'Effets sonores',
+  'settings.soundsHint': 'Tic-tac du minuteur et sons pour les bonnes et mauvaises réponses. Sur iPhone, ils sont coupés en mode silencieux.',
 };
 
 const ru: Dictionary = {
@@ -510,6 +538,13 @@ const ru: Dictionary = {
   'settings.eraseHint': 'Сначала экспортируйте, если хотите сохранить копию.',
   'settings.version': 'Версия',
   'settings.storedLocally': 'Ваши слова хранятся только на этом устройстве.',
+  'quiz.timer': 'Таймер',
+  'quiz.timerOff': 'Выкл.',
+  'quiz.timerHint': 'Секунд на вопрос. Если время вышло, ответ считается неверным.',
+  'play.timeUp': 'Время вышло!',
+  'settings.quiz': 'Тест',
+  'settings.sounds': 'Звуковые эффекты',
+  'settings.soundsHint': 'Тиканье таймера и звуки верных и неверных ответов. На iPhone в бесшумном режиме звук отключён.',
 };
 
 const bg: Dictionary = {
@@ -608,6 +643,13 @@ const bg: Dictionary = {
   'settings.eraseHint': 'Експортирайте първо, ако искате да запазите копие.',
   'settings.version': 'Версия',
   'settings.storedLocally': 'Думите ви се съхраняват само на това устройство.',
+  'quiz.timer': 'Таймер',
+  'quiz.timerOff': 'Изкл.',
+  'quiz.timerHint': 'Секунди на въпрос. Ако времето изтече, отговорът се брои за грешен.',
+  'play.timeUp': 'Времето изтече!',
+  'settings.quiz': 'Тест',
+  'settings.sounds': 'Звукови ефекти',
+  'settings.soundsHint': 'Тиктакане на таймера и звуци за верни и грешни отговори. На iPhone звукът е спрян в тих режим.',
 };
 
 const DICTIONARIES: Record<Locale, Dictionary> = { en, es, zh, fr, ru, bg };
