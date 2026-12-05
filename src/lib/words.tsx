@@ -22,6 +22,7 @@ type WordsContextValue = {
   addWord: (input: WordInput) => Word;
   updateWord: (id: string, input: WordInput) => void;
   deleteWord: (id: string) => void;
+  deleteAllWords: () => void;
 };
 
 const WordsContext = createContext<WordsContextValue | null>(null);
@@ -92,9 +93,14 @@ export function WordsProvider({ children }: { children: ReactNode }) {
     setWords((prev) => prev.filter((w) => w.id !== id));
   }, []);
 
+  const deleteAllWords = useCallback(() => {
+    setWords([]);
+    AsyncStorage.removeItem(STORAGE_KEY).catch(() => {});
+  }, []);
+
   const value = useMemo(
-    () => ({ words, loaded, languages, addWord, updateWord, deleteWord }),
-    [words, loaded, languages, addWord, updateWord, deleteWord],
+    () => ({ words, loaded, languages, addWord, updateWord, deleteWord, deleteAllWords }),
+    [words, loaded, languages, addWord, updateWord, deleteWord, deleteAllWords],
   );
 
   return <WordsContext.Provider value={value}>{children}</WordsContext.Provider>;

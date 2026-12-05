@@ -5,15 +5,15 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, Vie
 import { Row, Section } from '@/components/ui';
 import { ExportFormat, exportWords } from '@/lib/export';
 import { LOCALES, useI18n } from '@/lib/i18n';
-import { haptic, notify } from '@/lib/platform';
+import { confirmDestructive, haptic, notify } from '@/lib/platform';
 import { ColorScheme, type, useColors, useTheme } from '@/lib/theme';
 import { useWords } from '@/lib/words';
 
 export default function SettingsScreen() {
   const c = useColors();
   const { preference, scheme, setPreference } = useTheme();
-  const { words, languages } = useWords();
-  const { t, locale, setLocale } = useI18n();
+  const { words, languages, deleteAllWords } = useWords();
+  const { t, locale, setLocale, resetLocale } = useI18n();
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
   const automatic = preference === 'system';
 
@@ -43,6 +43,20 @@ export default function SettingsScreen() {
       setExporting(null);
     }
   };
+
+  const eraseAll = () =>
+    confirmDestructive(
+      t('settings.eraseTitle'),
+      t('settings.eraseMessage', { count: words.length }),
+      t('settings.eraseConfirm'),
+      t('common.cancel'),
+      () => {
+        deleteAllWords();
+        setPreference('system');
+        resetLocale();
+        haptic.success();
+      },
+    );
 
   return (
     <ScrollView
@@ -120,6 +134,10 @@ export default function SettingsScreen() {
           accessory={exporting === 'json' ? <ActivityIndicator /> : undefined}
           onPress={() => runExport('json')}
         />
+      </Section>
+
+      <Section footer={t('settings.eraseHint')}>
+        <Row title={t('settings.erase')} destructive onPress={eraseAll} />
       </Section>
 
       <Section footer={t('settings.storedLocally')}>

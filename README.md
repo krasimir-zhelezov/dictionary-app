@@ -4,7 +4,7 @@ A personal dictionary for React Native (Expo SDK 58, Expo Router) with an iOS-in
 
 - **Dictionary**: add words with a meaning and a language. The list is sorted A–Z, can be filtered by language, and can be searched by word, meaning or language.
 - **Quiz**: multiple-choice questions built only from your own words. You can quiz all languages or one, go Word → Meaning or Meaning → Word, and pick 5, 10, 20 or all questions. Wrong answers show up for review at the end.
-- **Settings**: Light / Dark / Automatic appearance; interface language (English, Español, 中文, Français, Русский, Български); export your words as CSV or JSON.
+- **Settings**: Light / Dark / Automatic appearance; interface language (English, Español, 中文, Français, Русский, Български); export your words as CSV or JSON; erase all data.
 - Words and settings are saved on the device with AsyncStorage. There is no server or account.
 
 ## Run
@@ -22,7 +22,7 @@ Press `i` for the iOS simulator, `a` for Android, or `w` for web. On iOS you get
 src/app/_layout.tsx            native tabs + WordsProvider
 src/app/(dictionary)/          list + search, word detail, add/edit modal
 src/app/quiz/                  quiz setup, quiz session + results
-src/app/settings/              appearance, language, export
+src/app/settings/              appearance, language, export, erase
 src/lib/words.tsx              word store (context + AsyncStorage)
 src/lib/i18n.tsx               translations for the six interface languages
 src/lib/export.ts              CSV / JSON export (download on web, share sheet on phones)
