@@ -63,32 +63,3 @@ src/components/ui.tsx          grouped sections, rows, segmented control, button
 plugins/withReleaseSigning.js  signs Android release builds with your key
 scripts/generate-sounds.mjs    synthesizes assets/sounds/*.wav
 ```
-
-### Building the Android APK
-
-Release builds are signed with your own key and refuse to fall back to the debug key.
-
-1. Create a key once and keep it safe. You need the same key for every future update:
-
-   ```bash
-   keytool -genkeypair -v -storetype PKCS12 -keystore ~/keystores/dictionary-release.jks -alias dictionary -keyalg RSA -keysize 2048 -validity 10000
-   ```
-
-2. Tell Gradle where it is in `~/.gradle/gradle.properties` (outside the repo):
-
-   ```properties
-   DICTIONARY_UPLOAD_STORE_FILE=/Users/you/keystores/dictionary-release.jks
-   DICTIONARY_UPLOAD_KEY_ALIAS=dictionary
-   DICTIONARY_UPLOAD_STORE_PASSWORD=your-password
-   DICTIONARY_UPLOAD_KEY_PASSWORD=your-password
-   ```
-
-3. Build (needs the Android SDK and JDK 17):
-
-   ```bash
-   npm run build:android
-   ```
-
-   The APK is written to `android/app/build/outputs/apk/release/app-release.apk`.
-
-Bump `version` and `android.versionCode` in `app.json` before each release.
