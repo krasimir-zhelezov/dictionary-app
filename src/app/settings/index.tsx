@@ -1,9 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Constants from 'expo-constants';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { Row, Section } from '@/components/ui';
+import { ExportFormat, exportWords } from '@/lib/export';
 import { LOCALES, useI18n } from '@/lib/i18n';
-import { haptic } from '@/lib/platform';
+import { haptic, notify } from '@/lib/platform';
 import { ColorScheme, type, useColors, useTheme } from '@/lib/theme';
 import { useWords } from '@/lib/words';
 
@@ -12,6 +14,7 @@ export default function SettingsScreen() {
   const { preference, scheme, setPreference } = useTheme();
   const { words, languages } = useWords();
   const { t, locale, setLocale } = useI18n();
+  const [exporting, setExporting] = useState<ExportFormat | null>(null);
   const automatic = preference === 'system';
 
   const pick = (s: ColorScheme) => {
@@ -24,6 +27,21 @@ export default function SettingsScreen() {
     haptic.tap();
     // Turning Automatic off keeps whatever is showing now.
     setPreference(on ? 'system' : scheme);
+  };
+
+  const runExport = async (format: ExportFormat) => {
+    if (words.length === 0) {
+      notify(t('settings.exportEmptyTitle'), t('settings.exportEmptyMessage'));
+      return;
+    }
+    setExporting(format);
+    try {
+      await exportWords(words, format);
+    } catch (e) {
+      notify(t('settings.exportFailed'), e instanceof Error ? e.message : undefined);
+    } finally {
+      setExporting(null);
+    }
   };
 
   return (
@@ -81,6 +99,27 @@ export default function SettingsScreen() {
       <Section header={t('settings.yourDictionary')}>
         <Row title={t('settings.words')} icon="book" iconColor={c.tint} value={String(words.length)} />
         <Row title={t('settings.languages')} icon="language" iconColor="#5856D6" value={String(languages.length)} />
+      </Section>
+
+      <Section header={t('settings.data')} footer={t('settings.exportHint')}>
+        <Row
+          title={t('settings.exportCsv')}
+          icon="grid-outline"
+          iconColor={c.green}
+          tinted
+          disabled={exporting !== null}
+          accessory={exporting === 'csv' ? <ActivityIndicator /> : undefined}
+          onPress={() => runExport('csv')}
+        />
+        <Row
+          title={t('settings.exportJson')}
+          icon="code-slash"
+          iconColor={c.orange}
+          tinted
+          disabled={exporting !== null}
+          accessory={exporting === 'json' ? <ActivityIndicator /> : undefined}
+          onPress={() => runExport('json')}
+        />
       </Section>
 
       <Section footer={t('settings.storedLocally')}>

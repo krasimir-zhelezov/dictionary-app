@@ -31,6 +31,12 @@ export function confirmDestructive(
   ]);
 }
 
+/** Simple message alert that also works on web. */
+export function notify(title: string, message?: string) {
+  if (Platform.OS === 'web') window.alert(message ? `${title}\n\n${message}` : title);
+  else Alert.alert(title, message);
+}
+
 export function shuffle<T>(items: T[]): T[] {
   const a = [...items];
   for (let i = a.length - 1; i > 0; i--) {
