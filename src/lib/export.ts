@@ -19,7 +19,7 @@ export function wordsToCsv(words: Word[]): string {
 export function wordsToJson(words: Word[]): string {
   return JSON.stringify(
     {
-      app: 'Lexicon',
+      app: 'Dictionary',
       version: 1,
       exportedAt: new Date().toISOString(),
       count: words.length,
@@ -39,7 +39,7 @@ export function wordsToJson(words: Word[]): string {
 export async function exportWords(words: Word[], format: ExportFormat): Promise<void> {
   const content = format === 'csv' ? wordsToCsv(words) : wordsToJson(words);
   const date = new Date().toISOString().slice(0, 10);
-  const filename = `lexicon-${date}.${format}`;
+  const filename = `dictionary-${date}.${format}`;
   const mimeType = format === 'csv' ? 'text/csv' : 'application/json';
 
   if (Platform.OS === 'web') {
