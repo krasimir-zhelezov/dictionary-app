@@ -11,7 +11,7 @@ export default function DictionaryLayout() {
     >
       <Stack.Screen
         name="index"
-        options={{ title: t('tab.dictionary'), headerLargeTitleEnabled: true, headerTransparent: false }}
+        options={{ title: t('tab.dictionary'), headerLargeTitleEnabled: true }}
       />
       <Stack.Screen name="word/[id]" options={{ title: '', headerBackTitle: t('tab.dictionary') }} />
       <Stack.Screen

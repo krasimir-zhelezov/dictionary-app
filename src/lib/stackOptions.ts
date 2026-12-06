@@ -15,6 +15,8 @@ export function useStackScreenOptions(): StackOptions {
   return {
     headerTintColor: c.tint,
     headerShadowVisible: false,
+    // Without an opaque header, iOS leaves the large title blank on tabs that open later.
+    headerTransparent: false,
     headerStyle:
       Platform.OS === 'web'
         ? ({ backgroundColor: c.background, height: WEB_HEADER_HEIGHT } as { backgroundColor: string })
