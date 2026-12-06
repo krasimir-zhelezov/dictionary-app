@@ -1,0 +1,39 @@
+name: Suggestion
+description: Suggest a new feature or an improvement.
+title: "[Suggestion]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Got an idea? Check the [open issues](https://github.com/krasimir-zhelezov/dictionary-app/issues) and the Planned list in the README first, in case it's already there.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: What are you trying to do that the app doesn't support or makes hard?
+      placeholder: I'd like to practise only the words I got wrong last time…
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: How could the app help?
+      description: Describe how you picture the feature working.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Part of the app
+      options:
+        - Dictionary (words, search)
+        - Quiz
+        - Settings
+        - Import / export
+        - Something new
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Sketches, screenshots or examples from other apps are welcome.
