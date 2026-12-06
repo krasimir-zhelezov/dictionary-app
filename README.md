@@ -2,7 +2,7 @@
 
 Have you ever searched for a dictionary app and found nothing that fits how *you* learn? This app is your own dictionary: you add the words you care about, with their meaning and language, and then quiz yourself on them.
 
-Version 1.0 is a full rewrite of the [0.1.0 beta](https://github.com/krasimir-zhelezov/dictionary-app/releases/tag/v0.1.0) in React Native (Expo). It runs on Android, iOS and the web, and has an iOS-inspired look.
+Version 1.0.0 is a full rewrite of the [0.1.0 beta](https://github.com/krasimir-zhelezov/dictionary-app/releases/tag/v0.1.0) in React Native (Expo). It runs on **Android and iOS** (and in the browser), and has an iOS-inspired look.
 
 <p align="center">
   <img src="docs/screenshots/dictionary.png" width="200" alt="Dictionary list">
@@ -13,9 +13,12 @@ Version 1.0 is a full rewrite of the [0.1.0 beta](https://github.com/krasimir-zh
 
 ## Download
 
-Get the APK from the [latest release](https://github.com/krasimir-zhelezov/dictionary-app/releases/latest) and open it on your phone. Android will ask you to allow installing apps from your browser or file manager the first time.
+Dictionary is available for Android and iOS. Get it from the [latest release](https://github.com/krasimir-zhelezov/dictionary-app/releases/latest):
 
-The 1.0 app has a new app ID (`dev.zhelezov.dictionary`), so it installs next to the 0.1.0 beta instead of replacing it. Words saved in the beta are not carried over.
+* **Android:** download the APK and open it on your phone. Android will ask you to allow installing apps from your browser or file manager the first time. Requires Android 7.0 or newer.
+* **iOS:** follow the iOS install steps in the release notes.
+
+On Android, 1.0.0 has a new app ID (`dev.zhelezov.dictionary`), so it installs next to the 0.1.0 beta instead of replacing it. Words saved in the beta are not carried over.
 
 ## Features
 
